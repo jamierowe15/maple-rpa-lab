@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  bank-and-snippets:
+    name: Mock bank, end-to-end spec, Invoke Code snippets, C tool
+    runs-on: ubuntu-latest
+    env:
+      MAPLE_ENV_FILE: /dev/null
+      MAPLE_DB_PATH: /tmp/ci-maple.db
+      MAPLE_BOT_KEY: ci-bot-key
+      MAPLE_AUDITOR_KEY: ci-auditor-key
+      MAPLE_DESK_PASSWORD: ci-desk-password
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install Python packages
+        run: pip install -r api/requirements.txt
+
+      - name: Unit tests - API, RBAC, idempotency, chaos, Loan Desk
+        working-directory: api
+        run: python -m pytest -q
+
+      - name: Generate test data and answer key
+        run: python tools/testdata/generate_test_data.py
+
+      - name: Start Maple Core Banking
+        run: |
+          cd api
+          nohup python -m uvicorn maple_api.main:app --host 127.0.0.1 --port 8000 > ../uvicorn.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/health && break; sleep 1; done
+
+      - name: End-to-end - reference bot must match the answer key
+        run: |
+          python tools/reference_bot.py --bot-key "$MAPLE_BOT_KEY" --desk-password "$MAPLE_DESK_PASSWORD"
+          python tools/verify_run.py --db "$MAPLE_DB_PATH"
+
+      - name: Invoke Code snippets compile and pass (C# + VB.NET)
+        env:
+          MAPLE_TEST_BASE_URL: http://127.0.0.1:8000
+          MAPLE_TEST_BOT_KEY: ci-bot-key
+        run: |
+          python tools/snippet-tests/build_harness.py
+          dotnet run --project tools/snippet-tests/gen/cs/SnippetTests.csproj
+          dotnet run --project tools/snippet-tests/gen/vb/SnippetTestsVb.vbproj
+
+      - name: C checksum tool agrees with zlib
+        run: python tools/checksum/test_crc32.py
+
+      - name: API log
+        if: always()
+        run: cat uvicorn.log || true
+
+  uipath:
+    name: UiPath - Workflow Analyzer + pack (UiPath CLI)
+    runs-on: windows-latest
+    needs: bank-and-snippets
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Analyze and pack every project under uipath/
+        shell: pwsh
+        run: ./tools/ci/uipath-build.ps1
+      - name: Upload packages and analyzer reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uipath-packages
+          path: |
+            out/packages/*.nupkg
+            out/analyzer/*.json
+          if-no-files-found: ignore

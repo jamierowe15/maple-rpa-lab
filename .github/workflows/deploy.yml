@@ -1,0 +1,48 @@
+name: Deploy to Orchestrator
+
+# Manual, on purpose: production deployments need a human decision.
+# One-time setup (see docs/LECTURE.md, Day 5):
+#   Repository secrets:   UIPATH_APP_ID, UIPATH_APP_SECRET   (Orchestrator External Application)
+#   Repository variables: UIPATH_ORG, UIPATH_TENANT
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Orchestrator folder"
+        default: "MapleLoan"
+        required: true
+
+jobs:
+  deploy:
+    runs-on: windows-latest
+    environment: orchestrator   # add a required reviewer on this environment for a real approval gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build packages
+        shell: pwsh
+        run: ./tools/ci/uipath-build.ps1
+
+      - name: Deploy (libraries first, then processes)
+        shell: pwsh
+        env:
+          APP_ID: ${{ secrets.UIPATH_APP_ID }}
+          APP_SECRET: ${{ secrets.UIPATH_APP_SECRET }}
+          ORG: ${{ vars.UIPATH_ORG }}
+          TENANT: ${{ vars.UIPATH_TENANT }}
+          FOLDER: ${{ inputs.folder }}
+        run: |
+          $cli = ".\.uipcli\uipcli.exe"
+          $scope = "OR.Folders OR.BackgroundTasks OR.Execution OR.Jobs"
+          $pkgs = Get-ChildItem out\packages -Filter *.nupkg
+          foreach ($p in ($pkgs | Where-Object { $_.Name -like "MapleLoan.Common*" })) {
+            & $cli package deploy $p.FullName "https://cloud.uipath.com/" $env:TENANT -A $env:ORG -I $env:APP_ID -S $env:APP_SECRET --applicationScope $scope
+            if ($LASTEXITCODE -ne 0) { throw "deploy failed: $($p.Name)" }
+          }
+          foreach ($p in ($pkgs | Where-Object { $_.Name -notlike "MapleLoan.Common*" })) {
+            & $cli package deploy $p.FullName "https://cloud.uipath.com/" $env:TENANT -A $env:ORG -I $env:APP_ID -S $env:APP_SECRET --applicationScope $scope -o $env:FOLDER --entryPointsPath "Main.xaml"
+            if ($LASTEXITCODE -ne 0) { throw "deploy failed: $($p.Name)" }
+          }

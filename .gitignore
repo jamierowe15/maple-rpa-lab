@@ -1,0 +1,24 @@
+# secrets and machine-specific values - NEVER commit
+api/.env
+local/
+# runtime data
+api/data/*.db
+output/*
+!output/.gitkeep
+uvicorn.log
+# python / dotnet build
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tools/snippet-tests/gen/
+tools/checksum/crc32
+tools/checksum/crc32.exe
+# UiPath
+.uipcli/
+out/
+**/.local/
+*.nupkg
+Exceptions_Screenshots/
+input/*
+!input/.gitkeep

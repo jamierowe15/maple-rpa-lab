@@ -1,0 +1,133 @@
+Summary,Issue Type,Description,Story Points,Labels,Labels,Epic
+MRPA-1 Run setup script and start the mock bank,Story,"As the developer, I want the lab environment created automatically so I can start building in minutes.
+
+Acceptance criteria:
+* setup.cmd finishes with no errors
+* pytest and snippet tests pass locally
+* http://127.0.0.1:8000/health returns ok
+* Loan Desk login works with the credentials in local/orchestrator-values.txt",2,day-0,maple-rpa,Platform setup
+MRPA-2 Install UiPath Studio Community and connect to Automation Cloud,Story,"As the developer, I want Studio connected to my Community tenant so I can publish to Orchestrator.
+
+Acceptance criteria:
+* Studio signed in to Automation Cloud (Assistant shows Connected)
+* Chrome extension installed and enabled
+* Default project language set to C#",2,day-0,maple-rpa,Platform setup
+"MRPA-3 Provision Orchestrator: folder, queues, assets, unattended robot",Story,"As the RPA operations owner, I want all configuration held in Orchestrator so nothing is hard-coded.
+
+Acceptance criteria:
+* Folder MapleLoan exists
+* Queues MapleLoan_Intake and MapleLoan_Review: unique references ON, auto retry ON, max retries 2
+* All Text/Integer/Bool/Credential assets created
+* Unattended robot configured for this machine and shows Available",3,day-0,maple-rpa,Platform setup
+MRPA-4 MapleLoan.Common library v1.0.0,Story,"As a developer, I want validation, PII masking, PDF extraction and the API client in one reusable library so every bot behaves the same.
+
+Acceptance criteria:
+* Library contains ValidateApplication, MaskPII, ExtractPdfFields, CallMapleApi
+* Each workflow has a test case that passes
+* Published to the tenant library feed as 1.0.0 with release notes",5,day-1,maple-rpa,Build
+MRPA-5 Dispatcher: daily manifest to MapleLoan_Intake queue,Story,"As the loan operations team, I want every manifest row queued once so nothing is lost or processed twice.
+
+Acceptance criteria:
+* 23 items added for the sample manifest
+* Blank-ID row and duplicate MPL-260002 row skipped and logged as warnings
+* Every queue item carries ManifestSha256
+* Re-running the same manifest adds 0 new items",3,day-1,maple-rpa,Build
+"MRPA-6 Performer REFramework: config, credentials, Loan Desk login",Story,"As a developer, I want the Performer to load all settings and log in to the Loan Desk during Initialization.
+
+Acceptance criteria:
+* Config_Additions rows added to Data/Config.xlsx
+* API key and desk password read from Credential assets (SecureString), never logged
+* InitAllApplications logs in; KillAllProcesses closes the bot browser",5,day-2,maple-rpa,Build
+"MRPA-7 Performer Process.xaml: validate, extract, call API, route, record on Loan Desk",Story,"As a loan officer, I want every clean application scored, routed and recorded on the Loan Desk automatically.
+
+Acceptance criteria:
+* Checks run in the documented order
+* 14 Successful, 9 Business exceptions for the sample manifest
+* python tools/verify_run.py shows 23 passed, 0 failed
+* PendingReview items are added to MapleLoan_Review",8,day-2,maple-rpa,Build
+"MRPA-8 Exception handling, structured logging and recovery",Story,"As production support, I want clear exceptions, masked logs and automatic recovery so incidents are easy to diagnose.
+
+Acceptance criteria:
+* Business vs System exceptions classified per the SDD table
+* Log fields ApplicationId, Route, RiskScore added and removed per transaction
+* With desk chaos at 0.3 every item still ends Successful or Business after retries
+* Job stops after 3 consecutive system exceptions when the API is down",5,day-2,maple-rpa,Build
+MRPA-9 Triggers and scheduling,Story,"As the operations owner, I want the bots to run on their own.
+
+Acceptance criteria:
+* Dispatcher time trigger weekdays 07:00 America/Toronto
+* Performer queue trigger on MapleLoan_Intake
+* ReviewOrchestrator queue trigger on MapleLoan_Review
+* Reporter time trigger weekdays 17:00",2,day-3,maple-rpa,Operate
+MRPA-10 Attended StatusLookup bot in UiPath Assistant,Story,"As a branch employee, I want to look up an application's status from Assistant without opening core banking.
+
+Acceptance criteria:
+* Process visible in Assistant
+* Shows status, risk and masked customer details
+* Unknown ID shows a friendly message, not an error",3,day-3,maple-rpa,Operate
+MRPA-11 Automated tests and Workflow Analyzer gate,Story,"As a reviewer, I want tests and static analysis to pass before code is merged.
+
+Acceptance criteria:
+* Data-driven test case for ValidateApplication (6+ variations)
+* Test case for MaskPII and RouteDecision
+* Workflow Analyzer shows 0 errors
+* GitHub Actions green on main",3,day-3,maple-rpa,Operate
+MRPA-12 Incident drill: core banking outage,Story,"As production support, I want to practise an outage so I can handle a real one.
+
+Acceptance criteria:
+* Chaos set to api_rate 1.0 during a Performer run
+* Impact assessed from queue + logs
+* docs/incidents/INC-0001.md completed with timeline, root cause, fix, prevention
+* Failed items retried after recovery",3,day-3,maple-rpa,Operate
+MRPA-13 ReviewOrchestrator with Action Center,Story,"As a credit reviewer, I want flagged applications sent to me as tasks so I can approve or decline them.
+
+Acceptance criteria:
+* Long-running process (Supports Persistence = true)
+* Form task shows masked application details and agent summary
+* Approve/Decline updates core banking with the reviewer key and the Loan Desk
+* Bot key cannot approve (403 proven in tests)",5,day-4,maple-rpa,Human in the loop
+MRPA-14 Document Understanding extraction,Story,"As a developer, I want PDF fields extracted with Document Understanding so the bot copes with real-world layouts.
+
+Acceptance criteria:
+* DU project/extractor returns Application ID, Customer ID, Amount, Term
+* Config UseDocumentUnderstanding switches between DU and regex fallback
+* Low-confidence results raise a Business exception for review",5,day-4,maple-rpa,Human in the loop
+MRPA-15 STRETCH: reviewer Action App,Story,"As a reviewer, I want a nicer review screen built in UiPath Apps.
+
+Acceptance criteria:
+* App-based action replaces or complements the form task
+* Same outcome buttons and data",3,day-4,maple-rpa,Human in the loop
+MRPA-16 AI agent: loan review summarizer,Story,"As a reviewer, I want an AI summary and recommendation on every review task to speed up decisions.
+
+Acceptance criteria:
+* Agent built in Agent Builder with system prompt, input/output schema and guardrails
+* Agent receives masked data only
+* ReviewOrchestrator calls the agent and shows its output in the task
+* Human always makes the final decision",5,day-5,maple-rpa,Agentic
+MRPA-17 Maestro: model the end-to-end loan intake process,Story,"As a process owner, I want one BPMN view of robots, agent and people working together.
+
+Acceptance criteria:
+* BPMN with Dispatcher, Performer, gateway, agent, human task, end events
+* Screenshot and description in docs/",3,day-5,maple-rpa,Agentic
+MRPA-18 Reporter: daily summary (VB.NET Invoke Code),Story,"As the operations manager, I want an end-of-day summary file.
+
+Acceptance criteria:
+* Calls /api/v1/reports/daily with the auditor key
+* Writes output/MapleLoan_Daily_<date>.xlsx and .html
+* Summary built by BuildDailySummary.vb",3,day-5,maple-rpa,Agentic
+"MRPA-19 CI/CD: analyze, pack and deploy with UiPath CLI",Story,"As a team, we want every change analyzed and packaged automatically, and deployable with one click.
+
+Acceptance criteria:
+* CI packs all UiPath projects on windows-latest
+* Deploy workflow (manual) publishes to the MapleLoan folder using an External Application
+* Branch protection: PR + green CI required",5,day-5,maple-rpa,Delivery
+"MRPA-20 Documentation: SDD, runbook, traceability, Confluence/Jira",Story,"As a future maintainer, I want complete documentation.
+
+Acceptance criteria:
+* SDD, PDD, RUNBOOK, SECURITY and TRACEABILITY updated with screenshots
+* Optional: backlog imported into Jira, docs copied to a Confluence space",2,day-5,maple-rpa,Delivery
+MRPA-21 OPTIONAL: Power Automate / Power Apps exception list,Story,"As a business user, I want business exceptions in a SharePoint list I can work through.
+
+Acceptance criteria:
+* Only if you can get a Microsoft 365 / Power Platform developer environment
+* Flow or app reads the daily exceptions file and creates list items",3,day-5,maple-rpa,Delivery
