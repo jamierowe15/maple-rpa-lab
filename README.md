@@ -26,6 +26,7 @@ A production-style **UiPath** solution for a fictional bank, built as a hands-on
 - [What's tested automatically (CI)](#-whats-tested-automatically-ci)
 - [Run it](#-run-it)
 - [Security notes](#-security-notes)
+- [Architecture diagram](#-architecture-diagram)
 - [Roadmap](#-roadmap)
 - [License](#-license)
 <!-- polish:toc:end -->
@@ -62,6 +63,25 @@ Full guide: **docs/LECTURE.md** · Design: [SDD](docs/SDD.md) · [PDD](docs/PDD.
 
 ## 🔒 Security notes
 Secrets live only in Orchestrator Credential assets and the git-ignored `api/.env` / `local/`. Each bot uses a least-privilege key, and the routing bot cannot approve loans (HTTP 403), which enforces segregation of duties. PII is masked before logging and before anything reaches the AI agent.
+
+<!-- polish:diagram -->
+## 🏗️ Architecture diagram
+
+```mermaid
+flowchart LR
+  MAN[/"Daily manifest"/] --> D["Dispatcher - 07:00 weekdays"]
+  D --> Q[("Orchestrator queue MapleLoan_Intake")]
+  Q --> P["Performer - REFramework: validate, PDF / DU, route"]
+  P --> API["Mock bank API - FastAPI, role-based keys, audit"]
+  P --> LD["Legacy Loan Desk web UI"]
+  Q --> RO["ReviewOrchestrator"]
+  RO --> AC["Action Center: human decision"]
+  AC --> API
+  REP["Reporter - 17:00"] --> OUT[/"HTML + Excel summary"/]
+  SL["StatusLookup - attended"] --> API
+  LIB["MapleLoan.Common library"] -.-> P
+  CICD["GitHub Actions + UiPath CLI"] -.-> Q
+```
 
 <!-- polish:roadmap -->
 ## 🗺️ Roadmap
