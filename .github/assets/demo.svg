@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520" role="img" aria-label="maple-rpa-lab - live run">
+<style>.l{opacity:0;animation:s .2s ease-out forwards}@keyframes s{to{opacity:1}}text{font-family:Consolas,"DejaVu Sans Mono",Menlo,monospace;font-size:13.5px;white-space:pre}</style>
+<rect width="980" height="520" rx="10" fill="#0d1117"/>
+<rect width="980" height="34" rx="10" fill="#161b22"/><rect y="24" width="980" height="10" fill="#161b22"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f56"/><circle cx="40" cy="17" r="6" fill="#ffbd2e"/><circle cx="60" cy="17" r="6" fill="#27c93f"/>
+<text x="490" y="22" text-anchor="middle" fill="#8b949e" font-size="13">maple-rpa-lab - live run</text>
+<text class="l" x="20" y="60" xml:space="preserve" style="animation-delay:0.30s"><tspan fill="#7ee787">$</tspan><tspan fill="#e6edf3" font-weight="700"> pytest -q api/tests                 # mock core-banking API</tspan></text>
+<text class="l" x="20" y="81" xml:space="preserve" style="animation-delay:0.48s"><tspan fill="#3fb950">19 passed in 1.27s</tspan></text>
+<text class="l" x="20" y="102" xml:space="preserve" style="animation-delay:0.66s"><tspan fill="#7ee787">$</tspan><tspan fill="#e6edf3" font-weight="700"> python tools/testdata/generate_test_data.py</tspan></text>
+<text class="l" x="20" y="123" xml:space="preserve" style="animation-delay:0.84s"><tspan fill="#c9d1d9">Wrote input/Daily_Loan_Manifest.xlsx (25 rows), 22 PDFs in input/documents, and expected_outc...</tspan></text>
+<text class="l" x="20" y="144" xml:space="preserve" style="animation-delay:1.02s"><tspan fill="#7ee787">$</tspan><tspan fill="#e6edf3" font-weight="700"> python tools/reference_bot.py       # Dispatcher + Performer rules</tspan></text>
+<text class="l" x="20" y="165" xml:space="preserve" style="animation-delay:1.20s"><tspan fill="#c9d1d9">  BRE  MPL-260015  Customer not found</tspan></text>
+<text class="l" x="20" y="186" xml:space="preserve" style="animation-delay:1.38s"><tspan fill="#c9d1d9">  BRE  MPL-260016  Validation failed: amount missing</tspan></text>
+<text class="l" x="20" y="207" xml:space="preserve" style="animation-delay:1.56s"><tspan fill="#c9d1d9">  BRE  MPL-260017  Validation failed: amount out of range</tspan></text>
+<text class="l" x="20" y="228" xml:space="preserve" style="animation-delay:1.74s"><tspan fill="#c9d1d9">  BRE  MPL-26A018  Validation failed: application ID format</tspan></text>
+<text class="l" x="20" y="249" xml:space="preserve" style="animation-delay:1.92s"><tspan fill="#c9d1d9">  BRE  MPL-260019  Validation failed: term out of range</tspan></text>
+<text class="l" x="20" y="270" xml:space="preserve" style="animation-delay:2.10s"><tspan fill="#c9d1d9">  BRE  MPL-260020  Application document not found: MPL-260020.pdf</tspan></text>
+<text class="l" x="20" y="291" xml:space="preserve" style="animation-delay:2.28s"><tspan fill="#c9d1d9">  BRE  MPL-260021  PDF does not match manifest</tspan></text>
+<text class="l" x="20" y="312" xml:space="preserve" style="animation-delay:2.46s"><tspan fill="#3fb950">  OK   MPL-260024  AutoApproved  risk=20  LD-289020</tspan></text>
+<text class="l" x="20" y="333" xml:space="preserve" style="animation-delay:2.64s"><tspan fill="#3fb950">  OK   MPL-260025  PendingReview risk=40  LD-731816</tspan></text>
+<text class="l" x="20" y="354" xml:space="preserve" style="animation-delay:2.82s"><tspan fill="#c9d1d9">{&quot;Successful&quot;: 14, &quot;Business&quot;: 9, &quot;System&quot;: 0}</tspan></text>
+<text class="l" x="20" y="375" xml:space="preserve" style="animation-delay:3.00s"><tspan fill="#7ee787">$</tspan><tspan fill="#e6edf3" font-weight="700"> python tools/verify_run.py          # answer-key check</tspan></text>
+<text class="l" x="20" y="396" xml:space="preserve" style="animation-delay:3.18s"><tspan fill="#c9d1d9">  INFO row 23 (blank)     Skipped - no ApplicationId</tspan></text>
+<text class="l" x="20" y="417" xml:space="preserve" style="animation-delay:3.36s"><tspan fill="#3fb950">  PASS row 24 MPL-260024  AutoApproved</tspan></text>
+<text class="l" x="20" y="438" xml:space="preserve" style="animation-delay:3.54s"><tspan fill="#3fb950">  PASS row 25 MPL-260025  PendingReview</tspan></text>
+<text class="l" x="20" y="459" xml:space="preserve" style="animation-delay:3.72s"><tspan fill="#3fb950">23 passed, 0 failed</tspan></text>
+<text x="960" y="506" text-anchor="end" fill="#6e7681" font-size="11">Recorded by GitHub Actions · 2026-12-10 06:46 UTC</text>
+</svg>
