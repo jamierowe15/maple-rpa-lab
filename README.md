@@ -45,7 +45,7 @@ run-api.cmd        # start the mock bank later
 verify.cmd         # after a robot run: compare results with the answer key
 chaos.cmd -ApiRate 1   # simulate an outage (incident drill)
 ```
-Full guide: **[docs/LECTURE.md](docs/LECTURE.md)** · Design: [SDD](docs/SDD.md) · [PDD](docs/PDD.md) · [Runbook](docs/RUNBOOK.md) · [Traceability](docs/TRACEABILITY.md)
+Full guide: **docs/LECTURE.md** · Design: [SDD](docs/SDD.md) · [PDD](docs/PDD.md) · [Runbook](docs/RUNBOOK.md) · [Traceability](docs/TRACEABILITY.md)
 
 ## Security notes
 Secrets live only in Orchestrator Credential assets and the git-ignored `api/.env` / `local/`. Each bot uses a least-privilege key, and the routing bot cannot approve loans (HTTP 403), which enforces segregation of duties. PII is masked before logging and before anything reaches the AI agent.
