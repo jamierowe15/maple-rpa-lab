@@ -1,3 +1,5 @@
+<a id="readme-top"></a>
+
 # MapleLoan: UiPath RPA for small-business loan intake
 
 ![CI](https://github.com/jamierowe15/maple-rpa-lab/actions/workflows/ci.yml/badge.svg)
@@ -17,7 +19,18 @@ A production-style **UiPath** solution for a fictional bank, built as a hands-on
 
 (Change 🚧 to ✅ as you finish each day, and add screenshots below.)
 
-## Architecture
+<!-- polish:toc:start -->
+## 📑 Contents
+
+- [Architecture](#-architecture)
+- [What's tested automatically (CI)](#-whats-tested-automatically-ci)
+- [Run it](#-run-it)
+- [Security notes](#-security-notes)
+- [Roadmap](#-roadmap)
+- [License](#-license)
+<!-- polish:toc:end -->
+
+## 🏗️ Architecture
 
 | Bot | Type | Trigger | Job |
 |---|---|---|---|
@@ -30,7 +43,7 @@ A production-style **UiPath** solution for a fictional bank, built as a hands-on
 
 The **mock bank** (`api/`, Python FastAPI) provides a REST API with role-based API keys (bot / reviewer / auditor / admin), an audit trail, idempotent writes, a fault-injection switch, and a deliberately legacy **Loan Desk** web UI with no API.
 
-## What's tested automatically (CI)
+## 🧪 What's tested automatically (CI)
 * API: RBAC, masking, idempotency, the state machine, chaos (pytest)
 * **End-to-end spec:** `tools/reference_bot.py` processes the sample manifest and `tools/verify_run.py` checks every row against the answer key (23 / 23)
 * **Every Invoke Code snippet** (C# and VB.NET) compiled and unit-tested outside Studio (40+ checks)
@@ -38,7 +51,7 @@ The **mock bank** (`api/`, Python FastAPI) provides a REST API with role-based A
 * Windows job: **UiPath CLI** `package analyze` + `package pack` for every Studio project
 * Manual **deploy** to Orchestrator via External Application, behind an approval environment
 
-## Run it
+## 🚀 Run it
 ```
 setup.cmd          # installs, tests, creates GitHub repo + backlog, starts the mock bank
 run-api.cmd        # start the mock bank later
@@ -47,5 +60,22 @@ chaos.cmd -ApiRate 1   # simulate an outage (incident drill)
 ```
 Full guide: **docs/LECTURE.md** · Design: [SDD](docs/SDD.md) · [PDD](docs/PDD.md) · [Runbook](docs/RUNBOOK.md) · [Traceability](docs/TRACEABILITY.md)
 
-## Security notes
+## 🔒 Security notes
 Secrets live only in Orchestrator Credential assets and the git-ignored `api/.env` / `local/`. Each bot uses a least-privilege key, and the routing bot cannot approve loans (HTTP 403), which enforces segregation of duties. PII is masked before logging and before anything reaches the AI agent.
+
+<!-- polish:roadmap -->
+## 🗺️ Roadmap
+
+- [ ] More scenarios and automation
+- [ ] Run-history dashboard
+- [ ] One-click installer
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 Jamie Rowe
+
+<!-- polish:footer:start -->
+---
+
+<p align="center">Built by <a href="https://github.com/jamierowe15">Jamie Rowe</a> · <a href="https://github.com/jamierowe15?tab=repositories">More projects</a> · <a href="#readme-top">Back to top ↑</a></p>
+<!-- polish:footer:end -->
