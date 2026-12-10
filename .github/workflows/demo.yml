@@ -1,0 +1,59 @@
+name: Demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: [".github/assets/**", "README.md"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: Run the lab and record the output
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MAPLE_ENV_FILE: /dev/null
+      MAPLE_DB_PATH: /tmp/demo-maple.db
+      MAPLE_BOT_KEY: demo-bot-key
+      MAPLE_AUDITOR_KEY: demo-auditor-key
+      MAPLE_DESK_PASSWORD: demo-desk-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+      - name: Run the mock bank and the reference bot, capture the output
+        shell: bash
+        run: |
+          pip install -q -r api/requirements.txt
+          {
+            echo '$ pytest -q api/tests                 # mock core-banking API'
+            (cd api && python -m pytest -q -p no:warnings 2>&1 | tail -1)
+            echo '$ python tools/testdata/generate_test_data.py'
+            python tools/testdata/generate_test_data.py 2>&1 | tail -1
+            (cd api && nohup python -m uvicorn maple_api.main:app --host 127.0.0.1 --port 8000 > /tmp/uvicorn.log 2>&1 &)
+            for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/health >/dev/null && break; sleep 1; done
+            echo '$ python tools/reference_bot.py       # Dispatcher + Performer rules'
+            python tools/reference_bot.py --bot-key "$MAPLE_BOT_KEY" --desk-password "$MAPLE_DESK_PASSWORD" 2>&1 | tail -10
+            echo '$ python tools/verify_run.py          # answer-key check'
+            python tools/verify_run.py --db "$MAPLE_DB_PATH" 2>&1 | tail -5
+          } > demo.log || true
+      - name: Draw the demo and update the README
+        run: python3 .github/scripts/render_demo.py demo.log "maple-rpa-lab - live run"
+      - name: Commit the demo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/assets/demo.svg README.md
+          git diff --cached --quiet && exit 0
+          git commit -m "docs: refresh live demo [skip ci]"
+          git pull --rebase origin main && git push origin HEAD:main
