@@ -2,7 +2,7 @@
 
 # MapleLoan: UiPath RPA for small-business loan intake
 
-![CI](https://github.com/jamierowe15/maple-rpa-lab/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/jamierowe15/maple-rpa-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jamierowe15/maple-rpa-lab/actions/workflows/ci.yml)
 
 A production-style **UiPath** solution for a fictional bank, built as a hands-on lab. It has a Dispatcher/Performer **REFramework** design on **Orchestrator queues and assets**, a shared **library**, UI automation of a legacy web app, REST API integration, **Action Center** human review in a long-running workflow, **Document Understanding**, an **AI agent** and a **Maestro** model, all delivered through **GitHub Actions CI/CD with UiPath CLI**.
 
